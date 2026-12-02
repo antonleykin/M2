@@ -16,7 +16,20 @@ cmake: # ~ mike's cmake-appleclang
 		-DBUILD_DOCS=on \
 		-DCMAKE_EXPORT_COMPILE_COMMANDS=true \
 		../../../..
-
+cmake-gcov: # ~ gcov 
+	echo "git branch is " $(BRANCH)
+	mkdir -p builds.tmp/$@
+	cd builds.tmp/$@; cmake \
+		-DGCOV=ON \
+		-GNinja \
+		-DCMAKE_BUILD_TYPE=RelWithDebInfo \
+		-DCMAKE_PREFIX_PATH="`brew --prefix`;`brew --prefix factory`" \
+		-DBUILD_NATIVE=off \
+		-DCMAKE_INSTALL_PREFIX=`pwd`/installed \
+		-DBUILD_TESTING=on \
+		-DBUILD_DOCS=on \
+		-DCMAKE_EXPORT_COMPILE_COMMANDS=true \
+		../../../..
 auto:
 	echo "git branch is " $(BRANCH)
 	mkdir -p builds.tmp/$@

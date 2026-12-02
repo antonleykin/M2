@@ -35,7 +35,7 @@ adds the strengthened helpers and the element-operation tests (section 3).
 
 Note the test count falls from 283 to 268 at the matrix step while coverage
 rises: eighteen hand-written per-modulus tests collapse into three typed ones
-that each cover more ground.  Final count is 273, plus 2 disabled.
+that each cover more ground.  Final count is 273, plus 1 disabled.
 
   File                  Lines    base      gen     matrix     ops
   ----------------------------------------------------------------------
@@ -107,7 +107,11 @@ Two things to know before writing more of these:
     so a zero operand silently yields a wrong answer rather than failing.  It
     stays in bounds, so it is not a memory-safety issue.  ffpack and flint
     store ordinary residues and have no such precondition.
-    Recorded as ARingZZp.DISABLED_subtractMultipleByZero.
+    Zero is outside the documented contract, so the tests honor it rather than
+    pin it: ZZpRing.elementOperations guards the call on both factors being
+    nonzero.  Extending the contract to accept zero is issue 4699
+    (https://github.com/Macaulay2/M2/issues/4699); the reason it is an issue and
+    not a disabled regression is STYLE.md section 15.
 
 
 --------------------------------------------------------------------------------
@@ -258,12 +262,19 @@ that already exists.  Roughly in order of payoff:
       on every ZZ/p creation and flint is the default strategy; ARingZZp runs an
       O(p^2) primitive-root search eagerly.  ARingZZpFFPACK is already lazy.
 
-  S5  Guard the ARingZZp narrowing noted in section 6.  Flips
-      ARingZZp.DISABLED_constructorRejectsModulusAboveIntMax.
+  S5  Guard the ARingZZp narrowing noted in section 6.  Issue 4698
+      (https://github.com/Macaulay2/M2/issues/4698).  Flips
+      ARingZZp.DISABLED_constructorRejectsModulusAboveIntMax, which is the one
+      disabled test left in ARingZZpTest.cpp.
 
-  S6  Decide ARingZZp::subtract_multiple -- restore the zero check, assert in
-      debug builds, or leave it to callers.  Flips
-      ARingZZp.DISABLED_subtractMultipleByZero.
+  S6  ARingZZp::subtract_multiple and zero operands.  The options were to
+      restore the zero check, assert in debug builds, or leave it to callers;
+      the status quo is the third, with the precondition documented and the
+      tests guarding it (section 3).  Reopening that is issue 4699
+      (https://github.com/Macaulay2/M2/issues/4699).  No disabled test to flip:
+      the regression that once stood here asserted behavior the current
+      contract excludes and was removed for that reason (STYLE.md section 15).
+      If the contract is ever extended, it gets written then.
 
   S7  Minor: copy() is missing from ARingZZpFlint, so init_set is the only copy
       operation the three classes have in common.
